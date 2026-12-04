@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Grimpette</title>
+<meta name="description" content="Un petit jeu d'escalade pour les enfants : grimpe jusqu'à la cloche sans te faire toucher par les croissants !">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#E7E8F2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#13122B" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Grimpette">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preload" href="fonts/poppins-bold.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="css/jeu.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<svg class="cache" aria-hidden="true" focusable="false">
+  <symbol id="i-etoile" viewBox="0 0 24 24"><path stroke-linejoin="round" d="M12 2.6l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 16.9l-5.6 2.9 1.1-6.2L3 9.2l6.2-.9z"/></symbol>
+  <symbol id="i-coeur" viewBox="0 0 24 24"><path stroke-linejoin="round" d="M12 20.6s-7.6-4.6-9.4-9.3C1.3 7.9 3.6 4.4 7 4.4c2.1 0 3.6 1.2 5 3 1.4-1.8 2.9-3 5-3 3.4 0 5.7 3.5 4.4 6.9-1.8 4.7-9.4 9.3-9.4 9.3z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4.2" height="14" rx="1.6" fill="currentColor"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.6" fill="currentColor"/></symbol>
+  <symbol id="i-cloche" viewBox="0 0 24 24"><path stroke-linejoin="round" d="M12 3.2c-3.6 0-6 2.8-6 6.4v4.2L4 17.4h16l-2-3.6V9.6c0-3.6-2.4-6.4-6-6.4z"/><circle cx="12" cy="19.6" r="1.9"/></symbol>
+  <symbol id="i-gauche" viewBox="0 0 24 24"><path d="M14.5 5.5L8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-droite" viewBox="0 0 24 24"><path d="M9.5 5.5L16 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-retour" viewBox="0 0 24 24"><path d="M19 12H6m5.5-6L5.5 12l6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-cadenas" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.6" fill="currentColor"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5" fill="none" stroke="currentColor" stroke-width="2.4"/></symbol>
+</svg>
+
+<canvas id="mur" role="img" aria-label="Le mur d'escalade"></canvas>
+
+<header id="hud" class="hud" hidden>
+  <button id="b-pause" class="rond" type="button" aria-label="Pause"><svg aria-hidden="true"><use href="#i-pause"/></svg></button>
+  <div class="compteurs">
+    <div id="vies" class="vies" role="img" aria-label="3 cœurs">
+      <svg aria-hidden="true"><use href="#i-coeur"/></svg><svg aria-hidden="true"><use href="#i-coeur"/></svg><svg aria-hidden="true"><use href="#i-coeur"/></svg>
+    </div>
+    <div id="etoiles-hud" class="etoiles-hud" role="img" aria-label="0 étoile sur 3">
+      <svg class="vide" aria-hidden="true"><use href="#i-etoile"/></svg><svg class="vide" aria-hidden="true"><use href="#i-etoile"/></svg><svg class="vide" aria-hidden="true"><use href="#i-etoile"/></svg>
+    </div>
+  </div>
+</header>
+
+<div id="piste" class="piste" hidden aria-hidden="true">
+  <svg class="cloche"><use href="#i-cloche"/></svg>
+  <div class="rail"><span id="tete" class="tete"></span></div>
+</div>
+
+<div id="aide" class="aide" hidden aria-hidden="true">
+  <span id="pad-g" class="pad"><svg><use href="#i-gauche"/></svg></span>
+  <p id="aide-texte" class="aide-texte">Touche à gauche ou à droite</p>
+  <span id="pad-d" class="pad"><svg><use href="#i-droite"/></svg></span>
+</div>
+
+<section id="titre" class="ecran titre">
+  <div class="haut">
+    <h1 class="logo" aria-label="Grimpette"><span aria-hidden="true">G</span><span aria-hidden="true">r</span><span aria-hidden="true">i</span><span aria-hidden="true">m</span><span aria-hidden="true">p</span><span aria-hidden="true">e</span><span aria-hidden="true">t</span><span aria-hidden="true">t</span><span aria-hidden="true">e</span></h1>
+    <p class="accroche">Grimpe jusqu'à la cloche sans te faire toucher&nbsp;!</p>
+  </div>
+  <div class="actions">
+    <button id="b-jouer" class="bouton plein" type="button">Jouer</button>
+    <button id="b-perso" class="bouton" type="button">Mon grimpeur</button>
+  </div>
+</section>
+
+<section id="perso" class="ecran feuille" hidden aria-labelledby="t-perso">
+  <div class="panneau">
+    <h2 id="t-perso">Qui grimpe&nbsp;?</h2>
+    <div class="genres" role="radiogroup" aria-label="Personnage">
+      <button class="genre" type="button" role="radio" data-genre="grimpeur"><canvas aria-hidden="true"></canvas><span>Grimpeur</span></button>
+      <button class="genre" type="button" role="radio" data-genre="grimpeuse"><canvas aria-hidden="true"></canvas><span>Grimpeuse</span></button>
+    </div>
+    <h3 id="t-casque">Couleur du casque</h3>
+    <div id="casques" class="casques" role="radiogroup" aria-labelledby="t-casque"></div>
+    <button id="b-perso-ok" class="bouton plein" type="button">C'est parti&nbsp;!</button>
+  </div>
+</section>
+
+<section id="murs" class="ecran feuille" hidden aria-labelledby="t-murs">
+  <div class="panneau">
+    <div class="entete">
+      <button id="b-murs-retour" class="rond petit" type="button" aria-label="Retour"><svg aria-hidden="true"><use href="#i-retour"/></svg></button>
+      <h2 id="t-murs">Choisis ton mur</h2>
+    </div>
+    <ol id="liste-murs" class="liste-murs"></ol>
+  </div>
+</section>
+
+<section id="pause" class="ecran voile" hidden aria-labelledby="t-pause">
+  <div class="carte">
+    <h2 id="t-pause">Pause</h2>
+    <button id="b-continuer" class="bouton plein" type="button">Continuer</button>
+    <button id="b-recommencer" class="bouton" type="button">Recommencer</button>
+    <button id="b-quitter" class="bouton discret" type="button">Changer de mur</button>
+  </div>
+</section>
+
+<section id="fin" class="ecran voile" hidden aria-labelledby="t-fin">
+  <div class="carte">
+    <h2 id="t-fin">Tout en haut&nbsp;!</h2>
+    <div id="fin-etoiles" class="grandes-etoiles"></div>
+    <p id="fin-texte"></p>
+    <button id="b-fin-1" class="bouton plein" type="button"></button>
+    <button id="b-fin-2" class="bouton" type="button"></button>
+    <button id="b-fin-3" class="bouton discret" type="button"></button>
+  </div>
+</section>
+
+<noscript><p class="sans-js">Ce jeu a besoin de JavaScript pour s'ouvrir.</p></noscript>
+</body>
+</html>

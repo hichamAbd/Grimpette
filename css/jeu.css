@@ -1,0 +1,768 @@
+/* Grimpette — « Salle de bloc »
+   Un mur de salle d'escalade : panneaux de contreplaqué, prises couleur bonbon, gros tapis bleu.
+   Les boutons ont l'épaisseur d'un tapis de réception. La nuit (mode sombre), c'est une séance du soir. */
+
+@font-face {
+  font-family: "Poppins";
+  src: url("../fonts/poppins-bold.woff") format("woff");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Poppins";
+  src: url("../fonts/poppins-medium.woff") format("woff");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light dark;
+  --encre: #2b2a5a;
+  --encre-fixe: #2b2a5a;
+  --doux: #5f5c8f;
+  --fond: #e7e8f2;
+  --feuille: #ffffff;
+  --trait: #e5e3f2;
+  --bord-bouton: #d3d1e6;
+  --tapis: #3e5bd8;
+  --tapis-bord: #2c44a8;
+  --choix: #f6f5fc;
+  --choix-actif: #ebefff;
+  --voile: rgba(43, 42, 90, 0.45);
+  --voile-leger: rgba(43, 42, 90, 0.2);
+  --etoile-vide: #e5e3f2;
+  --lettre-ombre: #2b2a5a;
+  --rail: rgba(43, 42, 90, 0.22);
+  --pad: rgba(255, 255, 255, 0.6);
+  --pad-bord: rgba(43, 42, 90, 0.22);
+  --corail: #ff6b5b;
+  --soleil: #ffc23a;
+  --menthe: #2ec79a;
+  --ciel: #3ea6ff;
+  --lilas: #a585ff;
+  --rose: #ff7dbe;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --encre: #f3f2ff;
+    --doux: #b8b6e2;
+    --fond: #13122b;
+    --feuille: #23224b;
+    --trait: #36356b;
+    --bord-bouton: #11102a;
+    --tapis: #4b66e6;
+    --tapis-bord: #263c9e;
+    --choix: #2a2956;
+    --choix-actif: #2f3a7a;
+    --voile: rgba(8, 7, 26, 0.6);
+    --voile-leger: rgba(8, 7, 26, 0.35);
+    --etoile-vide: #3a3970;
+    --lettre-ombre: #0c0b22;
+    --rail: rgba(255, 255, 255, 0.2);
+    --pad: rgba(35, 34, 75, 0.65);
+    --pad-bord: rgba(255, 255, 255, 0.22);
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  background: var(--fond);
+  color: var(--encre);
+  font: 500 17px/1.45 "Poppins", system-ui, sans-serif;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.cache {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+#mur {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: 3px solid var(--soleil);
+  outline-offset: 3px;
+}
+
+h2 {
+  margin: 0;
+  font-weight: 700;
+  font-size: 28px;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+h3 {
+  margin: 0;
+  font-weight: 700;
+  font-size: 17px;
+}
+
+svg {
+  display: block;
+}
+
+.ecran {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ——— Écran titre : le nom grimpe en diagonale, comme une voie de prises ——— */
+
+.titre {
+  justify-content: space-between;
+  align-items: center;
+  text-align: center;
+  padding: calc(env(safe-area-inset-top) + 24px) 24px calc(env(safe-area-inset-bottom) + 26px);
+  pointer-events: none;
+}
+
+.titre > * {
+  pointer-events: auto;
+}
+
+.logo {
+  margin: 0.35em 0 0;
+  font-weight: 700;
+  font-size: clamp(46px, 15vw, 74px);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+}
+
+.logo span {
+  display: inline-block;
+  -webkit-text-stroke: 0.035em var(--encre-fixe);
+  text-shadow: 0 0.07em 0 var(--lettre-ombre);
+}
+
+.logo span:nth-child(1) { color: var(--corail); transform: translateY(0) rotate(-6deg); }
+.logo span:nth-child(2) { color: var(--soleil); transform: translateY(-0.06em) rotate(5deg); }
+.logo span:nth-child(3) { color: var(--menthe); transform: translateY(-0.12em) rotate(-4deg); }
+.logo span:nth-child(4) { color: var(--ciel); transform: translateY(-0.18em) rotate(4deg); }
+.logo span:nth-child(5) { color: var(--lilas); transform: translateY(-0.24em) rotate(-5deg); }
+.logo span:nth-child(6) { color: var(--rose); transform: translateY(-0.3em) rotate(6deg); }
+.logo span:nth-child(7) { color: var(--corail); transform: translateY(-0.36em) rotate(-3deg); }
+.logo span:nth-child(8) { color: var(--soleil); transform: translateY(-0.42em) rotate(5deg); }
+.logo span:nth-child(9) { color: var(--menthe); transform: translateY(-0.48em) rotate(-6deg); }
+
+.accroche {
+  margin: 22px auto 0;
+  max-width: 17em;
+  padding: 8px 16px;
+  border-radius: 18px;
+  background: var(--feuille);
+  box-shadow: 0 4px 0 var(--bord-bouton);
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.actions {
+  display: grid;
+  gap: 14px;
+  width: min(100%, 320px);
+}
+
+/* ——— Boutons : l'épaisseur d'un tapis de réception ——— */
+
+.bouton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 58px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 20px;
+  font-weight: 700;
+  font-size: 20px;
+  background: var(--feuille);
+  color: var(--encre);
+  box-shadow: 0 5px 0 var(--bord-bouton);
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+
+.bouton:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 var(--bord-bouton);
+}
+
+.bouton.plein {
+  background: var(--tapis);
+  color: #ffffff;
+  box-shadow: 0 5px 0 var(--tapis-bord);
+}
+
+.bouton.plein:active {
+  box-shadow: 0 2px 0 var(--tapis-bord);
+}
+
+.bouton.discret {
+  min-height: 48px;
+  background: transparent;
+  box-shadow: none;
+  font-size: 17px;
+  color: var(--doux);
+}
+
+.bouton.discret:active {
+  transform: none;
+  box-shadow: none;
+}
+
+.rond {
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--feuille);
+  color: var(--encre);
+  box-shadow: 0 4px 0 var(--bord-bouton);
+}
+
+.rond svg {
+  width: 24px;
+  height: 24px;
+}
+
+.rond:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 var(--bord-bouton);
+}
+
+.rond.petit {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  background: var(--choix);
+  box-shadow: none;
+}
+
+/* ——— Feuilles qui montent du bas (personnage, choix du mur) ——— */
+
+.feuille {
+  justify-content: flex-end;
+  background: var(--voile-leger);
+}
+
+.panneau {
+  width: 100%;
+  max-width: 480px;
+  max-height: calc(100% - env(safe-area-inset-top) - 20px);
+  margin: 0 auto;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 24px 20px calc(env(safe-area-inset-bottom) + 22px);
+  background: var(--feuille);
+  border-radius: 28px 28px 0 0;
+  animation: monte 0.32s cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+
+.entete {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.genres {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.genre {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 8px 14px;
+  border: 3px solid var(--trait);
+  border-radius: 22px;
+  background: var(--choix);
+  font-weight: 700;
+  font-size: 18px;
+}
+
+.genre canvas {
+  width: 100%;
+  max-width: 150px;
+  height: 150px;
+}
+
+.genre[aria-checked="true"] {
+  border-color: var(--tapis);
+  background: var(--choix-actif);
+}
+
+.casques {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 6px 6px;
+}
+
+.casque {
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 0;
+  border-radius: 50% 50% 18% 18%;
+  background: var(--c);
+  box-shadow: inset 0 -7px 0 rgba(0, 0, 0, 0.16);
+}
+
+.casque[aria-checked="true"] {
+  box-shadow: inset 0 -7px 0 rgba(0, 0, 0, 0.16), 0 0 0 3px var(--feuille), 0 0 0 6px var(--encre);
+}
+
+/* Les murs : des étiquettes de voie, avec un morceau de scotch de couleur */
+
+.liste-murs {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 4px;
+  display: grid;
+  gap: 12px;
+}
+
+.tag {
+  width: 100%;
+  min-height: 78px;
+  display: grid;
+  grid-template-columns: 58px 1fr auto;
+  align-items: stretch;
+  padding: 0;
+  border: 2px solid var(--trait);
+  border-radius: 18px;
+  background: var(--feuille);
+  box-shadow: 0 4px 0 var(--trait);
+  overflow: hidden;
+  text-align: left;
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+
+.tag:active:not([aria-disabled="true"]) {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 var(--trait);
+}
+
+.tag .num {
+  display: grid;
+  place-items: center;
+  background: var(--ruban);
+  color: var(--encre-fixe);
+  font-weight: 700;
+  font-size: 26px;
+  clip-path: polygon(0 0, 100% 0, 88% 10%, 100% 20%, 88% 30%, 100% 40%, 88% 50%, 100% 60%, 88% 70%, 100% 80%, 88% 90%, 100% 100%, 0 100%);
+}
+
+.tag .num svg {
+  width: 22px;
+  height: 22px;
+  color: var(--doux);
+}
+
+.tag .texte {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 10px 6px 10px 12px;
+}
+
+.tag .nom {
+  font-weight: 700;
+  font-size: 18px;
+  line-height: 1.2;
+}
+
+.tag .sous {
+  margin-top: 2px;
+  font-size: 14px;
+  line-height: 1.3;
+  color: var(--doux);
+}
+
+.mini-etoiles {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  padding-right: 12px;
+}
+
+.mini-etoiles svg {
+  width: 20px;
+  height: 20px;
+}
+
+.tag[aria-disabled="true"] {
+  background: var(--choix);
+  box-shadow: none;
+}
+
+.tag[aria-disabled="true"] .num {
+  background: var(--trait);
+}
+
+.tag[aria-disabled="true"] .nom {
+  color: var(--doux);
+}
+
+.tag.secoue {
+  animation: secoue 0.4s ease;
+}
+
+svg.pleine {
+  fill: var(--soleil);
+  stroke: var(--encre-fixe);
+  stroke-width: 1.6;
+}
+
+svg.vide {
+  fill: var(--etoile-vide);
+  stroke: none;
+}
+
+/* ——— Pendant la partie ——— */
+
+.hud {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: calc(env(safe-area-inset-top) + 10px) calc(env(safe-area-inset-right) + 14px) 0 calc(env(safe-area-inset-left) + 14px);
+  pointer-events: none;
+}
+
+.hud .rond {
+  pointer-events: auto;
+}
+
+.compteurs {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.vies,
+.etoiles-hud {
+  display: flex;
+  gap: 4px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: var(--feuille);
+  box-shadow: 0 4px 0 var(--bord-bouton);
+}
+
+.vies svg {
+  width: 26px;
+  height: 26px;
+  fill: var(--corail);
+  stroke: var(--encre-fixe);
+  stroke-width: 1.6;
+}
+
+.vies svg.perdu {
+  fill: var(--etoile-vide);
+  stroke: none;
+}
+
+.vies svg.tombe {
+  animation: tombe 0.5s ease;
+}
+
+.etoiles-hud {
+  padding: 5px 10px;
+}
+
+.etoiles-hud svg {
+  width: 20px;
+  height: 20px;
+}
+
+.piste {
+  position: fixed;
+  z-index: 1;
+  top: calc(env(safe-area-inset-top) + 150px);
+  bottom: calc(env(safe-area-inset-bottom) + 130px);
+  right: calc(env(safe-area-inset-right) + 6px);
+  width: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.piste .cloche {
+  width: 22px;
+  height: 22px;
+  fill: var(--soleil);
+  stroke: var(--encre-fixe);
+  stroke-width: 1.6;
+}
+
+.rail {
+  position: relative;
+  flex: 1;
+  width: 6px;
+  border-radius: 3px;
+  background: var(--rail);
+}
+
+.tete {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--casque, var(--corail));
+  border: 3px solid var(--encre-fixe);
+  transform: translate(-50%, -50%);
+}
+
+.aide {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 calc(env(safe-area-inset-right) + 14px) calc(env(safe-area-inset-bottom) + 16px) calc(env(safe-area-inset-left) + 14px);
+  pointer-events: none;
+}
+
+.pad {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--pad);
+  border: 2px solid var(--pad-bord);
+  color: var(--encre);
+  transition: transform 0.12s ease, background-color 0.12s ease;
+}
+
+.pad svg {
+  width: 30px;
+  height: 30px;
+}
+
+.pad.appui {
+  transform: scale(0.86);
+  background: var(--feuille);
+}
+
+.aide-texte {
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: 18px;
+  background: var(--feuille);
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.3;
+  text-align: center;
+  box-shadow: 0 4px 0 var(--bord-bouton);
+  transition: opacity 0.5s ease;
+}
+
+.aide-texte.efface {
+  opacity: 0;
+}
+
+/* ——— Pause et fin de mur ——— */
+
+.voile {
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: var(--voile);
+}
+
+.carte {
+  width: min(100%, 360px);
+  display: grid;
+  gap: 12px;
+  padding: 28px 22px 18px;
+  border-radius: 28px;
+  background: var(--feuille);
+  text-align: center;
+  animation: pop 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.25);
+}
+
+.carte h2 {
+  font-size: 30px;
+  margin-bottom: 4px;
+}
+
+.carte p {
+  margin: 0 0 8px;
+  color: var(--doux);
+}
+
+.carte p:empty {
+  display: none;
+}
+
+.grandes-etoiles {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 8px;
+  margin: 2px 0 4px;
+}
+
+.grandes-etoiles:empty {
+  display: none;
+}
+
+.grandes-etoiles svg {
+  width: 58px;
+  height: 58px;
+}
+
+.grandes-etoiles svg:nth-child(2) {
+  width: 70px;
+  height: 70px;
+  margin-bottom: 10px;
+}
+
+.grandes-etoiles svg.pleine {
+  animation: etoile 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.4) both;
+}
+
+.grandes-etoiles svg.pleine:nth-child(1) { animation-delay: 0.15s; }
+.grandes-etoiles svg.pleine:nth-child(2) { animation-delay: 0.35s; }
+.grandes-etoiles svg.pleine:nth-child(3) { animation-delay: 0.55s; }
+
+.sans-js {
+  position: fixed;
+  inset: auto 20px 40px;
+  z-index: 5;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--feuille);
+  text-align: center;
+}
+
+@keyframes monte {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+@keyframes pop {
+  from { transform: scale(0.9); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+@keyframes etoile {
+  from { transform: scale(0) rotate(-40deg); }
+  to { transform: scale(1) rotate(0); }
+}
+
+@keyframes tombe {
+  0% { transform: scale(1.25); }
+  40% { transform: translateY(5px) rotate(-12deg); }
+  100% { transform: none; }
+}
+
+@keyframes secoue {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  50% { transform: translateX(5px); }
+  75% { transform: translateX(-3px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panneau,
+  .carte,
+  .grandes-etoiles svg.pleine,
+  .vies svg.tombe,
+  .tag.secoue {
+    animation: none;
+  }
+
+  .bouton,
+  .tag,
+  .pad,
+  .aide-texte {
+    transition: none;
+  }
+}
+
+@media (max-height: 600px) {
+  .accroche {
+    margin-top: 14px;
+    font-size: 15px;
+  }
+
+  .bouton {
+    min-height: 52px;
+  }
+
+  .genre canvas {
+    height: 120px;
+  }
+}
